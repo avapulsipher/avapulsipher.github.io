@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ava Pulsipher | Data Scientist</title>
+<meta name="description" content="Portfolio of Ava Pulsipher, a data scientist who builds forecasting and experimentation systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14171d;
+    --surface: #1d212a;
+    --line: #2d333f;
+    --text: #e9e5da;
+    --muted: #a3a49f;
+    --accent: #8cc4d6;
+    --font: "Courier Prime", "Courier New", Courier, monospace;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Navigation */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(20, 23, 29, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 0 1.5rem;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { font-weight: 700; text-decoration: none; letter-spacing: .02em; }
+  .menu { display: flex; gap: .25rem; list-style: none; align-items: center; }
+  .menu > li { position: relative; }
+  .menu a.tab, .menu button.tab {
+    display: block; padding: .6rem 1rem;
+    font: inherit; color: var(--muted); background: none; border: 0;
+    text-decoration: none; cursor: pointer; border-radius: 4px;
+    transition: color .15s, background .15s;
+  }
+  .menu a.tab:hover, .menu button.tab:hover,
+  .menu a.tab.active { color: var(--text); background: var(--surface); }
+  .caret { display: inline-block; margin-left: .35rem; transition: transform .2s; }
+  .has-drop[data-open="true"] .caret { transform: rotate(180deg); }
+
+  .dropdown {
+    list-style: none;
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 270px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+    padding: .4rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity .18s, transform .18s, visibility .18s;
+  }
+  .has-drop[data-open="true"] .dropdown { opacity: 1; visibility: visible; transform: none; }
+  @media (hover: hover) and (min-width: 721px) {
+    .has-drop:hover .dropdown { opacity: 1; visibility: visible; transform: none; }
+    .has-drop:hover .caret { transform: rotate(180deg); }
+    .has-drop::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }
+  }
+  .dropdown a {
+    display: block; padding: .6rem .8rem; text-decoration: none; border-radius: 4px;
+    color: var(--text); font-size: .95rem; line-height: 1.4;
+  }
+  .dropdown a small { display: block; color: var(--muted); font-size: .8rem; }
+  .dropdown a:hover { background: var(--bg); color: var(--accent); }
+
+  .burger {
+    display: none; background: none; border: 1px solid var(--line); color: var(--text);
+    width: 44px; height: 44px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 1.2rem;
+  }
+
+  /* Hero */
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
+  .hero { padding: clamp(4rem, 12vw, 8rem) 0 clamp(3rem, 8vw, 5rem); }
+  .hero h1 {
+    font-size: clamp(2.2rem, 7vw, 4.25rem);
+    line-height: 1.08; font-weight: 700; letter-spacing: -.02em;
+    max-width: 16ch;
+  }
+  .typed { color: var(--accent); margin-top: 1.5rem; font-size: 1.2rem; min-height: 1.7em; }
+  .typed::after {
+    content: ""; display: inline-block; width: .6ch; height: 1.1em;
+    background: var(--accent); margin-left: 3px; vertical-align: text-bottom;
+    animation: blink 1.05s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .bio { max-width: 62ch; margin-top: 2rem; color: var(--muted); }
+  .bio strong { color: var(--text); font-weight: 700; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
+  .btn {
+    display: inline-block; padding: .75rem 1.25rem; border-radius: 4px; text-decoration: none;
+    border: 1px solid var(--line); transition: border-color .15s, background .15s;
+  }
+  .btn.primary { background: var(--accent); color: #10161a; border-color: var(--accent); font-weight: 700; }
+  .btn.primary:hover { background: #a6d4e2; }
+  .btn:not(.primary):hover { border-color: var(--accent); }
+
+  /* About */
+  .about { padding: 4rem 0; border-top: 1px solid var(--line); }
+  .about h2 { font-size: 1.6rem; margin-bottom: 1.25rem; }
+  .about p { max-width: 62ch; color: var(--muted); margin-bottom: 1rem; }
+  .facts { list-style: none; margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .facts li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.15rem; }
+  .facts b { display: block; margin-bottom: .2rem; }
+  .facts span { color: var(--muted); font-size: .95rem; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--line); background: var(--surface); padding: 3rem 0; }
+  .foot { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: center; }
+  .foot p { color: var(--muted); max-width: 40ch; }
+  .links { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; }
+  .links a { display: inline-block; padding: .65rem 1.1rem; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; background: var(--bg); }
+  .links a:hover { border-color: var(--accent); color: var(--accent); }
+  .copy { margin-top: 2rem; color: var(--muted); font-size: .85rem; }
+
+  /* Mobile */
+  @media (max-width: 720px) {
+    .burger { display: block; }
+    .menu {
+      position: absolute; top: var(--nav-h); left: 0; right: 0;
+      flex-direction: column; align-items: stretch; gap: 0;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: .5rem 1.5rem 1rem;
+      display: none;
+    }
+    .menu.open { display: flex; }
+    .menu a.tab, .menu button.tab { width: 100%; text-align: left; padding: .9rem .5rem; }
+    .dropdown {
+      position: static; opacity: 1; visibility: visible; transform: none;
+      display: none; box-shadow: none; border: 0; border-left: 1px solid var(--line);
+      border-radius: 0; background: none; margin: 0 0 .5rem .75rem; min-width: 0;
+    }
+    .has-drop[data-open="true"] .dropdown { display: block; }
+    .dropdown a { padding: .7rem .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .typed::after { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#home">ava_pulsipher</a>
+    <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
+    <ul class="menu" id="menu">
+      <li><a class="tab active" href="#home">Home</a></li>
+      <li class="has-drop" id="projects" data-open="false">
+        <button class="tab" id="projBtn" aria-haspopup="true" aria-expanded="false">Projects<span class="caret" aria-hidden="true">&#9662;</span></button>
+        <ul class="dropdown" role="menu">
+          <li><a role="menuitem" href="projects/churn-prediction.html">Churn prediction<small>Gradient boosting, SHAP</small></a></li>
+          <li><a role="menuitem" href="projects/demand-forecasting.html">Demand forecasting<small>Hierarchical time series</small></a></li>
+          <li><a role="menuitem" href="projects/ab-testing-platform.html">A/B testing platform<small>Sequential testing, Python</small></a></li>
+          <li><a role="menuitem" href="projects/nlp-support-triage.html">Support ticket triage<small>Text classification, embeddings</small></a></li>
+        </ul>
+      </li>
+      <li><a class="tab" href="#about">About</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="home">
+  <section class="hero wrap">
+    <h1>I turn messy data into decisions.</h1>
+    <p class="typed" id="typed" aria-label="Data scientist focused on forecasting and experimentation">Data scientist. Forecasting. Experimentation.</p>
+    <p class="bio">
+      I'm Ava, a data scientist with six years of experience in retail and fintech.
+      My models <strong>cut forecast error by 23%</strong> and my experiment framework now
+      runs <strong>over 200 tests a year</strong>. I like problems where the data is
+      incomplete and the stakes are real.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="projects/churn-prediction.html">See my work</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </section>
+
+  <section class="about wrap" id="about">
+    <h2>About</h2>
+    <p>I work across the whole pipeline: framing the question, building the features, training and validating the model, then shipping it so people actually use it.</p>
+    <p>Outside work I run trail races and maintain a small open-source library for time series cross-validation.</p>
+    <ul class="facts">
+      <li><b>Tools</b><span>Python, SQL, PyTorch, dbt, Airflow</span></li>
+      <li><b>Strengths</b><span>Causal inference, forecasting, experiment design</span></li>
+      <li><b>Education</b><span>M.S. Statistics</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot">
+      <p>Open to new roles and collaborations. Say hello.</p>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/your-handle" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="mailto:you@example.com">Email</a></li>
+      </ul>
+    </div>
+    <p class="copy">&copy; 2026 Ava Pulsipher</p>
+  </div>
+</footer>
+
+<script>
+  // Dropdown: click or keyboard toggles it; hover also works on desktop via CSS.
+  const drop = document.getElementById('projects');
+  const projBtn = document.getElementById('projBtn');
+  const setDrop = open => {
+    drop.dataset.open = open;
+    projBtn.setAttribute('aria-expanded', open);
+  };
+  projBtn.addEventListener('click', e => { e.stopPropagation(); setDrop(drop.dataset.open !== 'true'); });
+  document.addEventListener('click', e => { if (!drop.contains(e.target)) setDrop(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setDrop(false); projBtn.focus(); } });
+
+  // Mobile menu
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('menu');
+  burger.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+  menu.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open'); burger.setAttribute('aria-expanded', false);
+  }));
+
+  // Highlight the current section tab
+  const tabs = { home: document.querySelector('a[href="#home"].tab'), about: document.querySelector('a[href="#about"].tab') };
+  const aboutEl = document.getElementById('about');
+  const markActive = () => {
+    const onAbout = aboutEl.getBoundingClientRect().top < window.innerHeight * 0.4;
+    tabs.about.classList.toggle('active', onAbout);
+    tabs.home.classList.toggle('active', !onAbout);
+  };
+  window.addEventListener('scroll', markActive, { passive: true });
+  markActive();
+
+  // One-time typewriter line
+  const el = document.getElementById('typed');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const text = el.textContent; el.textContent = ''; let i = 0;
+    (function type() { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(type, 45); })();
+  }
+</script>
+</body>
+</html>
