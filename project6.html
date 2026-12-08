@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Mapping the Wild</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="project6_files/libs/clipboard/clipboard.min.js"></script>
+<script src="project6_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="project6_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="project6_files/libs/quarto-html/popper.min.js"></script>
+<script src="project6_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="project6_files/libs/quarto-html/anchor.min.js"></script>
+<link href="project6_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="project6_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="project6_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="project6_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="project6_files/libs/bootstrap/bootstrap-33645b0018985ad1930c4f0146b07cc3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Mapping the Wild</h1>
+<p class="subtitle lead">A Case Study on Trail Appeal Across National Parks</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#load in libraries and data</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(jsonlite)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(units)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>all_trails <span class="ot">&lt;-</span> <span class="fu">fromJSON</span>(<span class="st">"all_trails.json"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="the-big-picture" class="level2">
+<h2 class="anchored" data-anchor-id="the-big-picture">1. The Big Picture</h2>
+<p>America is known for many things, like American football 🏈, its military 🎖️, and ranch. One’s first reaction probably wouldn’t be nature, however, National Parks span across America, preserving remarkable natural landscapes 🌳🏔️ and wildlife 🦅🐊. Visitors can enjoy and immerse themselves in these parks, especially through hiking. The question is, what makes these hiking experiences worthwhile for hikers?</p>
+<p>Using data from the AllTrails app, I dive deeper into what trail features are strong predictors of a high review score. Here’s what I found:</p>
+<ul>
+<li>Some of the trail features that are strong predictors of a high review score are the route type, if the trail has a waterfall, and if the trail has wildlife.</li>
+<li>If the trail has a view is a unique feature because its effect vaires based on route type. For example, views have a significant effect on average rating when the route of the trail is an out-and-back type.</li>
+<li>Overall, the National Park with the best overall atmosphere for hikers, as revealed by my baseline-adjusted emmeans ranking, is…</li>
+</ul>
+<p>(you think I would actually tell you without you reading my blog? Of course not! Read more to find out:))</p>
+</section>
+<section id="model-specification-interaction-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="model-specification-interaction-analysis">2. Model Specification &amp; Interaction Analysis</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#change units from meters to feet or miles</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>all_trails <span class="ot">&lt;-</span> all_trails <span class="sc">%&gt;%</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">length_miles =</span> (length_meters<span class="sc">/</span><span class="fl">1609.344</span>), </span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">elevation_gain_ft =</span> (elevation_gain_meters<span class="sc">*</span><span class="fl">3.28084</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(<span class="sc">-</span>length_meters, <span class="sc">-</span>elevation_gain_meters)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Since many of you, my beloved readers, are from the US, I did the hard work of changing the data from meters to miles and feet. (You’re welcome;))</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#fit a multiple linear regression model (ANCOVA)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>model_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(average_rating <span class="sc">~</span> park_name <span class="sc">+</span> route_type <span class="sc">+</span> has_views <span class="sc">+</span> route_type<span class="sc">:</span>has_views <span class="sc">+</span> length_miles <span class="sc">+</span> elevation_gain_ft <span class="sc">+</span> has_waterfall <span class="sc">+</span> has_wildlife <span class="sc">+</span> difficulty_rating, <span class="at">data =</span> all_trails)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>When considering what could possibly explain the average rating of a trail, I looked at the following components:</p>
+<ul>
+<li>Park name</li>
+<li>Route type (ex. “out and back” or “loop”)</li>
+<li>If the trail has views</li>
+<li>The interaction between route type and views, or how the effect of route type may depend on whether the trail has views</li>
+<li>The length of the trail (in miles)</li>
+<li>The amount in elevation gain (in feet)</li>
+<li>If the trail has a waterfall</li>
+<li>If the trail has wildlife</li>
+<li>The difficulty rating of the trail</li>
+</ul>
+<p>These were especially important for me because, as someone who uses AllTrails for all of her hiking needs, these are aspects I’m especially cognizant of. Specifically, park name is important to look at because some parks are more popular than others. The popularity of a park alone could contribute to the average rating of a trail due to the amount of foot traffic the trail gets.</p>
+<p>Route type is important given that some people like the idea of a loop trail because they want to see a variety of views, as opposed to an out-and-back trail where one experiences the same views. This is why I thought it pertinent to also look at whether the trail as views, as well as, the interaction between route type and if the trail has views. This is because maybe the effect route type has on the average rating is in large due to whether or not the trail has views.</p>
+<p>The length of the trail is easily one of the most important factors in my opion, because no one wants to be caught hiking more miles than they were anticipating. (Been there, done that. Not fun.)</p>
+<p>Unfortunately, the toll elevation takes on your body is real! You go from feeling like Usain Bolt to Sid the Sloth in the span of a couple thousand feet. Elevation gain is definitely something I want to consider.</p>
+<p>As far as aesthetics go, tourists and hikers alike are pulling out their cameras on a trail for the two W’s: waterfalls and wildlife. These matter to people. Not considering the impact these two variables could have on an average trail rating would be a waste of good statisitcs.</p>
+<p>Finally, difficulty rating of the trail. Depending on one’s expectation of a trail’s difficulty, someone could be prepared or extremely and dangerously underprepared. It’s important to understand how that might affect the trail’s overall rating.</p>
+<hr>
+</section>
+<section id="decoding-the-model" class="level2">
+<h2 class="anchored" data-anchor-id="decoding-the-model">3. Decoding the Model</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#test whether the interaction term deserves to be in the model at all. Use Type II Sums of Squares via car::Anova()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(model_fit, <span class="at">type =</span> <span class="dv">2</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">sumsq</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">park_name</td>
+<td style="text-align: right;">108.7952542</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">2.2546963</td>
+<td style="text-align: right;">0.0000003</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">route_type</td>
+<td style="text-align: right;">13.8908353</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8.2044848</td>
+<td style="text-align: right;">0.0002791</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">has_views</td>
+<td style="text-align: right;">3.9476230</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4.6632491</td>
+<td style="text-align: right;">0.0308879</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">length_miles</td>
+<td style="text-align: right;">14.6950498</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">17.3589723</td>
+<td style="text-align: right;">0.0000318</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">elevation_gain_ft</td>
+<td style="text-align: right;">0.0440236</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0520042</td>
+<td style="text-align: right;">0.8196261</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">has_waterfall</td>
+<td style="text-align: right;">18.1015850</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">21.3830451</td>
+<td style="text-align: right;">0.0000039</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">has_wildlife</td>
+<td style="text-align: right;">9.8001831</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11.5767629</td>
+<td style="text-align: right;">0.0006759</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">difficulty_rating</td>
+<td style="text-align: right;">9.5629955</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">11.2965778</td>
+<td style="text-align: right;">0.0007855</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">route_type:has_views</td>
+<td style="text-align: right;">5.1146385</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3.0209108</td>
+<td style="text-align: right;">0.0488939</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Residuals</td>
+<td style="text-align: right;">2747.0195719</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Ok, before diving into the main effects of each of the variables I included, I first want to check whether the interaction between route type and has views should even be included in the first place. So the question is, does the interaction between route type and if the trail has views explain a significant amount of variability in average rating after accounting for their main effect? In order to answer this question, I performed a Type II Sums of Squares test. I found that the interaction between route type and if the trail has views actually does explain a significant amount of variability in average rating. The way I concluded this is by looking at the <em>p</em>-value, which tells me the probability of seeing this same result given that there is no difference between the interaction and the other variables. The <em>p</em>-value was actually pretty small at <strong>0.0488</strong>, which is less than the alpha level at ~0.05. So basically, the probability of getting this same result in a world where these variables have nothing to do with the average trail rating is 4.8%.</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#table showing the interaction plot</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>all_trails <span class="sc">%&gt;%</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(route_type, has_views) <span class="sc">%&gt;%</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">average_rating =</span> <span class="fu">mean</span>(average_rating), </span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ggplot</span>(<span class="at">data =</span> ., <span class="fu">aes</span>(<span class="at">x =</span> route_type, <span class="at">y =</span> average_rating, <span class="at">color =</span> has_views, <span class="at">group =</span> has_views)) <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_line</span>() <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Interaction Plot between Route Type and Has Views"</span>, <span class="at">x =</span> <span class="st">"Route Type"</span>, <span class="at">y =</span> <span class="st">"Average Rating"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project6_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In case those words were a lot, here is an interaction plot showing the interaction between route types and whether or not the trail has views. In the plot, the two lines intersect, which suggests that the effect of route type on average rating changes depending on whether or not the trail has views.</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Use emmeans() to calculate the adjusted, baseline-controlled mean satisfaction scores for each route layout</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">emmeans</span>(model_fit, <span class="sc">~</span>route_type) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>NOTE: Results may be misleading due to involvement in interactions</code></pre>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">route_type</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">loop</td>
+<td style="text-align: right;">4.210576</td>
+<td style="text-align: right;">0.0619002</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">68.02204</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">out and back</td>
+<td style="text-align: right;">4.061812</td>
+<td style="text-align: right;">0.0577925</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">70.28272</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">point to point</td>
+<td style="text-align: right;">4.493742</td>
+<td style="text-align: right;">0.1232122</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">36.47158</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Next, I compared satisfaction scores for loop and out-and-back routes using <code>emmeans()</code>, which calculates adjusted, baseline-controlled means. Simply put, it accounts for the fact that the baseline of hikers’ starting satisfaction isn’t equal across trails, so the groups can be fairly compared. From this, loop routes averaged a score of <strong>4.21</strong> out of 5, while out-and-back routes averaged <strong>4.06</strong>. This hints that, with identical trail profiles, a loop layout might have an edge over an out-and-back. But the gap is only 0.15 points, which could easily be due to chance. To find out if there truly is a difference, we need to dive deeper into the statistics (yikes!).</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#use a pairwise comparison</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>interaction_pairs <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    model_fit, </span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    pairwise <span class="sc">~</span> route_type, </span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">adjust =</span> <span class="st">"tukey"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>NOTE: Results may be misleading due to involvement in interactions</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>interaction_pairs<span class="sc">$</span>contrasts <span class="sc">%&gt;%</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 30%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 5%">
+<col style="width: 10%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: left;">contrast</th>
+<th style="text-align: right;">null.value</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">adj.p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">route_type</td>
+<td style="text-align: left;">loop - out and back</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.1487641</td>
+<td style="text-align: right;">0.0572954</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.596440</td>
+<td style="text-align: right;">0.0256206</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">route_type</td>
+<td style="text-align: left;">loop - point to point</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.2831652</td>
+<td style="text-align: right;">0.1235229</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">-2.292411</td>
+<td style="text-align: right;">0.0569943</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">route_type</td>
+<td style="text-align: left;">out and back - point to point</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.4319293</td>
+<td style="text-align: right;">0.1205540</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">-3.582871</td>
+<td style="text-align: right;">0.0010049</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Ok, this is where it gets fun:) I did a <strong>pairwise comparison</strong> with a <strong>Tukey</strong> adjustment at a 0.05 significance level to determine if loop &amp; out-and-back routes are statistically different from one another. Just so we’re all on the same page, a pairwise comparison looks at two specific means, like loop routes and out-and-back routes in this case. A “Tukey” adjustment takes into account that we have an increased risk of getting a false-positive result from multiple tests.</p>
+<p>Here’s what came out: loop routes scored <strong>0.15 points higher</strong> than out-and-back routes (<em>p</em> = <strong>0.02</strong>). The <em>p</em>-value is the chance of seeing a gap this big if the two layouts truly didn’t differ. Since 0.02 is below our 0.05 cutoff, the difference is <strong>statistically significant</strong>.</p>
+<p>Based on these results, it appears that loop trails are the crowd favorite. That said, 0.15 points on a 5-point scale is a small gap. Loops rated slightly higher, but I wouldn’t call it a huge advantage.</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Quantify the value added by waterfalls.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>summary <span class="ot">&lt;-</span> <span class="fu">summary</span>(model_fit)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>summary<span class="sc">$</span>coefficients[<span class="st">"has_waterfallTRUE"</span>, ] <span class="sc">%&gt;%</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>()<span class="sc">%&gt;%</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in tidy.numeric(.): 'tidy.numeric' is deprecated.
+See help("Deprecated")</code></pre>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">names</th>
+<th style="text-align: right;">x</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Estimate</td>
+<td style="text-align: right;">0.2103215</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Std. Error</td>
+<td style="text-align: right;">0.0454830</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">t value</td>
+<td style="text-align: right;">4.6241805</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pr(&gt;|t|)</td>
+<td style="text-align: right;">0.0000039</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>When holding all other features of a trail constant, the presence of a waterfall may boost a trail’s expected rating by <strong>0.21</strong> with a <em>p</em>-value of <strong>0.0000039</strong> (that’s really small!). This change in rating is significant given the alpha level at 0.05.</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Quantify the value added by wildlife.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>summary<span class="sc">$</span>coefficients[<span class="st">"has_wildlifeTRUE"</span>, ] <span class="sc">%&gt;%</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>()<span class="sc">%&gt;%</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in tidy.numeric(.): 'tidy.numeric' is deprecated.
+See help("Deprecated")</code></pre>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">names</th>
+<th style="text-align: right;">x</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Estimate</td>
+<td style="text-align: right;">0.1239495</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Std. Error</td>
+<td style="text-align: right;">0.0364293</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">t value</td>
+<td style="text-align: right;">3.4024642</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pr(&gt;|t|)</td>
+<td style="text-align: right;">0.0006759</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Similarly, when holding all other features of a trail constant, the presence of wildlife may boost a trail’s expected rating by <strong>0.124</strong> with a <em>p</em>-value of <strong>0.00068</strong>, which is also really small when compared to 0.05, showing a significant result.</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Quantify the value added by views.</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>value_of_views <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(model_fit, <span class="sc">~</span> has_views <span class="sc">|</span> route_type)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(value_of_views) <span class="sc">%&gt;%</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    broom<span class="sc">::</span><span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 10%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 5%">
+<col style="width: 11%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">route_type</th>
+<th style="text-align: left;">term</th>
+<th style="text-align: left;">contrast</th>
+<th style="text-align: right;">null.value</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">loop</td>
+<td style="text-align: left;">has_views</td>
+<td style="text-align: left;">FALSE - TRUE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.0112495</td>
+<td style="text-align: right;">0.0889734</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">-0.1264370</td>
+<td style="text-align: right;">0.8993939</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">out and back</td>
+<td style="text-align: left;">has_views</td>
+<td style="text-align: left;">FALSE - TRUE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.2289496</td>
+<td style="text-align: right;">0.0732804</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">-3.1242966</td>
+<td style="text-align: right;">0.0017980</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">point to point</td>
+<td style="text-align: left;">has_views</td>
+<td style="text-align: left;">FALSE - TRUE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.2128306</td>
+<td style="text-align: right;">0.2254978</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">0.9438256</td>
+<td style="text-align: right;">0.3453291</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Views are trickier because their effect depends on the route layout, so I looked at them through the interaction. For loop trails, the presence of view was associated with a <strong>0.011</strong> increase in expected rating (<em>p</em>-value = 0.89). That’s a tiny change on a 5-point scale, and it’s not statistically significant. However, for out-and-back trails, the presence of a view was associated with a <strong>0.2289</strong> increase in expected rating (<em>p</em>-value = 0.0017). This is a bigger change on a 5-point scale and is statistically significant.</p>
+<hr>
+<p>Based on these results, I think the landmark that yields the highest reward in the eyes of hikers is the presence of a view on an out-and-back trail. This is because the estimated change in expected rating is the biggest when an out-and-back trail has a view when compared to the presence of a waterfall, of wildlife, and of a view on a loop trail.</p>
+</section>
+<section id="leveling-the-playing-field-adjusted-park-leaderboards" class="level2">
+<h2 class="anchored" data-anchor-id="leveling-the-playing-field-adjusted-park-leaderboards">4. Leveling the Playing Field: Adjusted Park Leaderboards</h2>
+<p>Ok y’all, it’s time for the greatest debate of all history to finally be squashed. Using statistics, we will once and for all crown the BEST National Park based on average trail ratings.</p>
+<p>(ok so, maybe I overexaggerated the importance of this finding, but I know it matters to some of you, so it matters to me:))</p>
+<p>Let’s dive in!</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Use the emmeans package to extract the estimated marginal means for park_name</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>park_emmeans<span class="ot">&lt;-</span> <span class="fu">emmeans</span>(model_fit, <span class="at">specs =</span> <span class="st">"park_name"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as_tibble</span>()</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>park_emmeans <span class="ot">&lt;-</span> park_emmeans <span class="sc">%&gt;%</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(<span class="fu">desc</span>(emmean))</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(park_emmeans)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 5%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">park_name</th>
+<th style="text-align: right;">emmean</th>
+<th style="text-align: right;">SE</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">lower.CL</th>
+<th style="text-align: right;">upper.CL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fort Pickens National Park</td>
+<td style="text-align: right;">4.812153</td>
+<td style="text-align: right;">0.6530010</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.531817</td>
+<td style="text-align: right;">6.092489</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kenai Fjords National Park</td>
+<td style="text-align: right;">4.732835</td>
+<td style="text-align: right;">0.6524597</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.453560</td>
+<td style="text-align: right;">6.012109</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wolf Trap National Park</td>
+<td style="text-align: right;">4.727038</td>
+<td style="text-align: right;">0.9239405</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.915472</td>
+<td style="text-align: right;">6.538604</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Haleakala National Park</td>
+<td style="text-align: right;">4.632292</td>
+<td style="text-align: right;">0.2499682</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.142180</td>
+<td style="text-align: right;">5.122403</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Capitol Reef National Park</td>
+<td style="text-align: right;">4.586699</td>
+<td style="text-align: right;">0.1502003</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.292202</td>
+<td style="text-align: right;">4.881196</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dry Tortugas National Park</td>
+<td style="text-align: right;">4.581354</td>
+<td style="text-align: right;">0.9220305</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.773534</td>
+<td style="text-align: right;">6.389175</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Grand Canyon National Park</td>
+<td style="text-align: right;">4.522396</td>
+<td style="text-align: right;">0.1037091</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.319054</td>
+<td style="text-align: right;">4.725738</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Great Basin National Park</td>
+<td style="text-align: right;">4.521888</td>
+<td style="text-align: right;">0.2020133</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.125801</td>
+<td style="text-align: right;">4.917974</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mount Rainier National Park</td>
+<td style="text-align: right;">4.506898</td>
+<td style="text-align: right;">0.0903319</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.329784</td>
+<td style="text-align: right;">4.684011</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pinnacles National Park</td>
+<td style="text-align: right;">4.496151</td>
+<td style="text-align: right;">0.1829324</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.137477</td>
+<td style="text-align: right;">4.854826</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">North Cascades National Park</td>
+<td style="text-align: right;">4.457592</td>
+<td style="text-align: right;">0.2118385</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.042242</td>
+<td style="text-align: right;">4.872943</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rocky Mountain National Park</td>
+<td style="text-align: right;">4.457227</td>
+<td style="text-align: right;">0.0765831</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.307070</td>
+<td style="text-align: right;">4.607383</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Guadalupe Mountains National Park</td>
+<td style="text-align: right;">4.455253</td>
+<td style="text-align: right;">0.1939241</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.075027</td>
+<td style="text-align: right;">4.835479</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Olympic National Park</td>
+<td style="text-align: right;">4.453356</td>
+<td style="text-align: right;">0.0844276</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.287819</td>
+<td style="text-align: right;">4.618893</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Acadia National Park</td>
+<td style="text-align: right;">4.427510</td>
+<td style="text-align: right;">0.0838530</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.263100</td>
+<td style="text-align: right;">4.591921</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Arches National Park</td>
+<td style="text-align: right;">4.422927</td>
+<td style="text-align: right;">0.1410290</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.146413</td>
+<td style="text-align: right;">4.699442</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Theodore Roosevelt National Park</td>
+<td style="text-align: right;">4.399554</td>
+<td style="text-align: right;">0.1981775</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.010988</td>
+<td style="text-align: right;">4.788120</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Black Canyon of the Gunnison National Park</td>
+<td style="text-align: right;">4.382758</td>
+<td style="text-align: right;">0.1944661</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.001469</td>
+<td style="text-align: right;">4.764047</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Grand Teton National Park</td>
+<td style="text-align: right;">4.378778</td>
+<td style="text-align: right;">0.1000482</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.182614</td>
+<td style="text-align: right;">4.574942</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Glacier National Park</td>
+<td style="text-align: right;">4.376826</td>
+<td style="text-align: right;">0.0906409</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.199107</td>
+<td style="text-align: right;">4.554545</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Badlands National Park</td>
+<td style="text-align: right;">4.364698</td>
+<td style="text-align: right;">0.2946400</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.786999</td>
+<td style="text-align: right;">4.942397</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lassen Volcanic National Park</td>
+<td style="text-align: right;">4.363988</td>
+<td style="text-align: right;">0.1275021</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.113995</td>
+<td style="text-align: right;">4.613981</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hawaii Volcanoes National Park</td>
+<td style="text-align: right;">4.358859</td>
+<td style="text-align: right;">0.1627261</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.039803</td>
+<td style="text-align: right;">4.677916</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sequoia and Kings Canyon National Park</td>
+<td style="text-align: right;">4.347864</td>
+<td style="text-align: right;">0.0882236</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.174885</td>
+<td style="text-align: right;">4.520844</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Zion National Park</td>
+<td style="text-align: right;">4.333714</td>
+<td style="text-align: right;">0.1043840</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.129049</td>
+<td style="text-align: right;">4.538379</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Petrified Forest National Park</td>
+<td style="text-align: right;">4.329474</td>
+<td style="text-align: right;">0.2429745</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.853076</td>
+<td style="text-align: right;">4.805873</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wind Cave National Park</td>
+<td style="text-align: right;">4.327422</td>
+<td style="text-align: right;">0.2948606</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.749290</td>
+<td style="text-align: right;">4.905554</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cuyahoga Valley National Park</td>
+<td style="text-align: right;">4.319961</td>
+<td style="text-align: right;">0.1374425</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.050479</td>
+<td style="text-align: right;">4.589444</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Great Sand Dunes National Park</td>
+<td style="text-align: right;">4.318434</td>
+<td style="text-align: right;">0.2501716</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.827924</td>
+<td style="text-align: right;">4.808945</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mesa Verde National Park</td>
+<td style="text-align: right;">4.317924</td>
+<td style="text-align: right;">0.2288581</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.869203</td>
+<td style="text-align: right;">4.766645</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Canyonlands National Park</td>
+<td style="text-align: right;">4.303555</td>
+<td style="text-align: right;">0.1162982</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.075530</td>
+<td style="text-align: right;">4.531580</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gateway Arch National Park</td>
+<td style="text-align: right;">4.302779</td>
+<td style="text-align: right;">0.6563169</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.015942</td>
+<td style="text-align: right;">5.589617</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Crater Lake National Park</td>
+<td style="text-align: right;">4.295126</td>
+<td style="text-align: right;">0.2018825</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.899296</td>
+<td style="text-align: right;">4.690956</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bryce Canyon National Park</td>
+<td style="text-align: right;">4.278286</td>
+<td style="text-align: right;">0.1721050</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.940840</td>
+<td style="text-align: right;">4.615731</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Katmai National Park</td>
+<td style="text-align: right;">4.246721</td>
+<td style="text-align: right;">0.6525288</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.967311</td>
+<td style="text-align: right;">5.526132</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Channel Islands National Park</td>
+<td style="text-align: right;">4.212337</td>
+<td style="text-align: right;">0.2020899</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.816101</td>
+<td style="text-align: right;">4.608574</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Great Smoky Mountains National Park</td>
+<td style="text-align: right;">4.211844</td>
+<td style="text-align: right;">0.0668132</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.080844</td>
+<td style="text-align: right;">4.342844</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Carlsbad Caverns National Park</td>
+<td style="text-align: right;">4.189957</td>
+<td style="text-align: right;">0.3293184</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.544264</td>
+<td style="text-align: right;">4.835650</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Saguaro National Park</td>
+<td style="text-align: right;">4.186380</td>
+<td style="text-align: right;">0.1267494</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.937863</td>
+<td style="text-align: right;">4.434897</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shenandoah National Park</td>
+<td style="text-align: right;">4.186141</td>
+<td style="text-align: right;">0.0780898</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">4.033031</td>
+<td style="text-align: right;">4.339251</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Denali National Park</td>
+<td style="text-align: right;">4.182780</td>
+<td style="text-align: right;">0.2111015</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.768874</td>
+<td style="text-align: right;">4.596686</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Indiana Dunes National Park</td>
+<td style="text-align: right;">4.150578</td>
+<td style="text-align: right;">0.2346662</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.690470</td>
+<td style="text-align: right;">4.610687</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Yosemite National Park</td>
+<td style="text-align: right;">4.140101</td>
+<td style="text-align: right;">0.0726252</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.997705</td>
+<td style="text-align: right;">4.282497</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Clayton Co International Park</td>
+<td style="text-align: right;">4.134834</td>
+<td style="text-align: right;">0.9219518</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.327168</td>
+<td style="text-align: right;">5.942501</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Congaree National Park</td>
+<td style="text-align: right;">4.127682</td>
+<td style="text-align: right;">0.3293228</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.481981</td>
+<td style="text-align: right;">4.773384</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Redwood National Park</td>
+<td style="text-align: right;">4.125494</td>
+<td style="text-align: right;">0.2015768</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.730263</td>
+<td style="text-align: right;">4.520725</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Yellowstone National Park</td>
+<td style="text-align: right;">4.088986</td>
+<td style="text-align: right;">0.0750384</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.941859</td>
+<td style="text-align: right;">4.236114</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hot Springs National Park</td>
+<td style="text-align: right;">4.087535</td>
+<td style="text-align: right;">0.2343613</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.628023</td>
+<td style="text-align: right;">4.547046</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Voyageurs National Park</td>
+<td style="text-align: right;">4.052707</td>
+<td style="text-align: right;">0.3520391</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.362466</td>
+<td style="text-align: right;">4.742949</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mammoth Cave National Park</td>
+<td style="text-align: right;">4.051113</td>
+<td style="text-align: right;">0.1798708</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.698441</td>
+<td style="text-align: right;">4.403784</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Big Bend National Park</td>
+<td style="text-align: right;">4.004067</td>
+<td style="text-align: right;">0.1196428</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.769484</td>
+<td style="text-align: right;">4.238651</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Glacier Bay National Park</td>
+<td style="text-align: right;">4.003276</td>
+<td style="text-align: right;">0.4146637</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.190247</td>
+<td style="text-align: right;">4.816305</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joshua Tree National Park</td>
+<td style="text-align: right;">4.000611</td>
+<td style="text-align: right;">0.0999695</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.804602</td>
+<td style="text-align: right;">4.196621</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Death Valley National Park</td>
+<td style="text-align: right;">3.903193</td>
+<td style="text-align: right;">0.1128499</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.681928</td>
+<td style="text-align: right;">4.124457</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Biscayne National Park</td>
+<td style="text-align: right;">3.883295</td>
+<td style="text-align: right;">0.4634294</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.974651</td>
+<td style="text-align: right;">4.791939</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Everglades National Park</td>
+<td style="text-align: right;">3.653729</td>
+<td style="text-align: right;">0.1940926</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">3.273172</td>
+<td style="text-align: right;">4.034285</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fort Hunt National Park</td>
+<td style="text-align: right;">3.609074</td>
+<td style="text-align: right;">0.5352170</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">2.559676</td>
+<td style="text-align: right;">4.658471</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Isle Royale National Park</td>
+<td style="text-align: right;">2.485848</td>
+<td style="text-align: right;">0.4625164</td>
+<td style="text-align: right;">3245</td>
+<td style="text-align: right;">1.578994</td>
+<td style="text-align: right;">3.392702</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Since raw average review scores can be misleading, I had to do some statistical magic. The above table shows the estimated marginal means for each National Park in the dataset. An estimated marginal mean shows us a group mean averaged across the levels of another factor. For example, in this dataset, an estimated marginal mean holds factors like trail length and elevation gain completely constant, allowing us to compare National Parks on an equal playing field.</p>
+<hr>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Present a clean table or plot showing the parks ranked from highest baseline-adjusted satisfaction to lowest</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> park_emmeans, <span class="fu">aes</span>(<span class="at">x =</span> emmean, <span class="at">y =</span> <span class="fu">reorder</span>(park_name, emmean))) <span class="sc">+</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_errorbar</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">aes</span>(<span class="at">xmin =</span> lower.CL, <span class="at">xmax =</span> upper.CL), </span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">color =</span> <span class="st">"darkgreen"</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    )<span class="sc">+</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Ranking National Parks"</span>, <span class="at">x =</span> <span class="st">"Baseline Satisfaction Rating (emmean)"</span>, <span class="at">y =</span> <span class="st">"National Park Name"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project6_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Taking the same information from the table, I created a visual plot for all of our visual learners out there. Just for reference, the black point in the middle of each line represents the estimated marginal mean. The ends of the green lines represent the 95% confidence interval for each mean.</p>
+<hr>
+<p>Given the table and the plot, we now have an answer. The national park that serves as the ultimate <strong><span style="color: #EFBF04">GOLDEN STANDARD</span></strong> for trail experience (after controlling for other trail factors) is…</p>
+<p>(🥁🥁 drumroll please 🥁🥁)</p>
+<p>✨<strong><span style="color:red">FORT PICKENS NATIONAL PARK</span></strong>✨</p>
+</section>
+<section id="auditing-the-machinery-assumption-testing" class="level2">
+<h2 class="anchored" data-anchor-id="auditing-the-machinery-assumption-testing">5. Auditing the Machinery (Assumption Testing)</h2>
+<p>Alright. Let’s be real. I could be dishonest and just throw a bunch of numbers at you, hoping that you get confused, without ever making sure the results come from a good model. But, you know me. I would never do that to you. So let’s get vulnerable and check how good my model actually is.</p>
+<p>Model assumptions are important to check because if, for some reason, your model doesn’t follow the LINE assumptions, you could get data that is misleading. LINE is an acronym that stands for Linearity, Independence, Normality, and Equal Spread. Don’t worry, we’ll walk through these together:)</p>
+</section>
+<section id="linearity" class="level1">
+<h1>Linearity</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#check linearity assumption</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">avPlots</span>(model_fit, <span class="at">terms =</span> <span class="sc">~</span>length_miles <span class="sc">+</span> elevation_gain_ft <span class="sc">+</span> difficulty_rating)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project6_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Using added-variable plots, I looked at whether the collective relationship between the numeric predictors and average trail rating is linear. These av plots show that the <strong>linear assumption is not supported</strong> because each graph depicts data that doesn’t follow a general linear relationship.</li>
+</ul>
+</section>
+<section id="independence" class="level1">
+<h1>Independence</h1>
+<ul>
+<li>Independence is a bit harder to support because we actually have to think about the data conceptually instead of looking at a table or graph. So, let’s talk this through. Independence is supported if we can say that each individual rating provides its own information that is independent of any other ratings. However, AllTrails doesn’t limit its reviewers to only rate one trail. Hypothetically, my mom could hike 50 trails and leave super negative ratings on every one just because she hates hiking. Therefore, an individual rating may be dependent on another. Unfortunately, the <strong>independence assumption is not supported</strong>.</li>
+</ul>
+</section>
+<section id="normality" class="level1">
+<h1>Normality</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Checking normality</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>model_diagnostic_info <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">augment</span>(model_fit)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data=</span>model_diagnostic_info, <span class="fu">aes</span>(<span class="at">x=</span>.resid)) <span class="sc">+</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project6_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>model_diagnostic_info <span class="sc">%&gt;%</span> </span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">skew =</span> moments<span class="sc">::</span><span class="fu">skewness</span>(.resid))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 1
+   skew
+  &lt;dbl&gt;
+1 -2.94</code></pre>
+</div>
+</div>
+<ul>
+<li>Using the above graph and skewness number, we can evaluate normality. Normality assumes that the residuals are normaly distrubted. However, we see from the graph a left-skewed curve. This is confirmed witht the skewness number of <strong>-2.94</strong>, which is big. Therefore the <strong>normality assumption is not met</strong>.</li>
+</ul>
+</section>
+<section id="equal-spread" class="level1">
+<h1>Equal Spread</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#checking equal spread</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> model_diagnostic_info, <span class="fu">aes</span>(<span class="at">x=</span>.fitted, <span class="at">y=</span>.resid)) <span class="sc">+</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project6_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The equal spread assumption says that the residuals have a constant variance. Using a plot of fitted versus residuals, we can see that this might not be the case in our model. We see the points following a general downward slope. It’s also unique because we see clear lines consisting of points. This may be becuase our response variable, average rating, is on a 5-pt scale, which is an ordinal variable instead of a continuous variable. Therefore the <strong>equal spread assumption is not met</strong>.</li>
+</ul>
+<p>So what does that mean for my model? None of the LINE assumptions were met. EESH…Welp, what now? A more experienced statistician would know how change this model to work better. However, I’m still learning, so what I can say is that none of these results are super reliable, given the unmet model assumptions.</p>
+<hr>
+<p>All in all, this was a really fun rabbit hole for me to fall down, so thanks for coming with me. Although my model assumptions weren’t met, making my results less reliable, I enjoyed practicing my statistics to draw conclusions about average trail ratings on the AllTrails app. Thanks for tuning in!</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
